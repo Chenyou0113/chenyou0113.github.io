@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>從 e 學苑封網到 Zuvio 熄燈：台灣校園資訊系統的技術債與時代謝幕 — C. Y.</title>
+  <meta name="description" content="2026 年底，東華 e 學苑因資安入侵被迫切斷校外連線，Zuvio 與 Meteor 亦相繼宣布退場；從單一事件的應急處置出發，拆解台灣校園資訊系統背後的採購結構、單點依賴與技術債。">
+  <meta name="theme-color" content="#f7f4ee">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <script>
+    try {
+      var t = localStorage.getItem('cy_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+    document.documentElement.classList.add('js');
+  </script>
+  <link rel="stylesheet" href="../paper.css">
+  <script src="../script.js" defer></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand">
+        <span class="brand-mark">C. Y.</span>
+      </a>
+      <nav class="site-nav" id="nav-links" aria-label="主要導覽">
+        <a href="../index.html" class="nav-link">首頁</a>
+        <a href="../about.html" class="nav-link">關於</a>
+        <a href="../projects.html" class="nav-link">專案</a>
+        <a href="../blog.html" class="nav-link active">文章</a>
+        <a href="../friends.html" class="nav-link">友站</a>
+        <a href="../contact.html" class="nav-link">聯絡</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" aria-label="切換深色模式" title="切換深色模式"></button>
+        <button id="mobile-menu-toggle" class="icon-btn mobile-only" aria-label="開啟選單" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <article class="article">
+
+      <a href="../blog.html" class="article-back">← 回文章列表</a>
+
+      <header class="article-head">
+        <div class="article-meta">
+          <time datetime="2026-12-05">2026.12.05</time>
+          <span class="sep">/</span><span>基礎設施 雜記 資安 架構</span>
+        </div>
+        <h1 class="article-title">從 e 學苑封網到 Zuvio 熄燈：台灣校園資訊系統的技術債與時代謝幕</h1>
+        <p class="article-lede">2026 年底，東華 e 學苑因資安入侵被迫切斷校外連線，Zuvio 與 Meteor 亦相繼宣布退場；從單一事件的應急處置出發，拆解台灣校園資訊系統背後的採購結構、單點依賴與技術債。</p>
+      </header>
+
+      <div class="prose">
+        <p>2026 年 11 月底，一週之內，校園數位基礎設施接連出現兩記重擊。</p>
+        <p>先是東華大學的教學核心平台「e 學苑」爆發資安事件，系統遭竊取帳號入侵並成為攻擊校內核心系統的跳板，校方被迫在學期中全面切斷校外網路存取；幾乎在同一時間，伴隨台灣大學生與高中生十餘年的兩大校園垂直應用——Zuvio 校園版與 Meteor 米特學生社群，也相繼貼出服務終止公告，宣告將於 2027 年初正式熄燈。</p>
+        <p>表面上看，前者是突發的資安攻防，後者是商業產品的營運退場。但將時間軸拉長並攤開背後的系統架構，兩者指向的是同一件事：台灣校園資訊系統長期累積的技術債，以及缺乏彈性與市場淘汰機制的結構困境。</p>
+        <h2>瑞士乳酪的孔洞對齊：當老舊 Moodle 遇上自動化攻擊</h2>
+        <p>資安領域有個經典的「瑞士乳酪理論（Swiss Cheese Model）」：每一層防禦機制都像一片帶有孔洞的起司，只要孔洞沒有重疊，攻擊就會被其中一層擋下；一旦所有孔洞在某個時間點連成一線，防線便會徹底貫穿。</p>
+        <p>11 月 27 日東華 e 學苑的緊急處置過程，幾乎完整重演了這套劇本：</p>
+        <ul>
+          <li><strong>應用程式層的歷史包袱</strong>：Moodle 作為一套發展超過二十年的開源教學系統，核心程式碼龐大，加上各校為了點名、報表與視訊需求自行掛載的第三方外掛，構成極大的攻擊面。在「學期中不敢隨意升版、怕改壞舊功能」的維運慣性下，已知漏洞往往一拖就是數年。</li>
+          <li><strong>單一登入的連鎖風險</strong>：全校信箱、校務系統與教學平台共用同一組帳密，只要有少數師生的憑證在外部外洩或遭撞庫破解，攻擊者便能以合法身分直接走進大門。</li>
+          <li><strong>內網隔離不足的跳板效應</strong>：秘書室的緊急通報證實，攻擊者取得權限後，正持續以 e 學苑主機為跳板攻擊校內其他核心系統。一旦部署在 DMZ 或半開放網段的網頁伺服器未嚴格切斷主動連往核心資料庫的通道，單點失守就會迅速演變為全網危機。</li>
+          <li><strong>應急通道的容量瓶頸</strong>：校方在「學期中無法完全停機」的前提下，採取切斷校外直連、強制改走 SSL VPN 的物理隔離策略。然而，原本僅供少數人使用的 VPN 閘道器根本無法承受全校同時湧入的流量，迫使網管組不得不在傍晚尖峰時段緊急停機三小時進行模組擴容，造成短暫的內外網完全真空。</li>
+        </ul>
+        <blockquote><p>在沒有自動化防禦介入的情況下，傳統人工巡檢早已追不上漏洞掃描的速度；但更現實的是，許多系統甚至還沒輪到高深攻防，就已經在已知弱點與架構耦合中失守。</p></blockquote>
+        <h2>為什麼公家與教育系統總是「能動就好」？</h2>
+        <p>從高中的學習歷程檔案、五月的甄選會備審上傳系統，到大學的 Moodle 平台，使用者每年都在經歷相同的循環：介面停留在十年前、檔案限制死板、一到截止日前夕就集體轉圈圈。這並非工程師缺乏美感，而是採購制度與成本結構篩選出來的必然結果。</p>
+        <p>首先，招標規格書寫得出「支援 PDF 上傳、匯出 Excel」，卻寫不出「操作直覺、手機版流暢」這類難以量化的體驗指標。在最低標或有限預算的框架下，得標廠商只要把功能按鈕做出來通過驗收即可請款，花額外工時雕琢前端與互動設計，並不會增加任何合約報酬。</p>
+        <p>其次，這類系統屬於「強制使用的獨占平台」。商業軟體如果介面難用或頻繁當機，用戶隔天就會流失；但學生不交作業就拿不到學分，沒有選擇權也就意味著沒有市場淘汰壓力。在沒有商業競爭的環境裡，系統的最高設計目標從來不是「好用」，而是用最低成本達成「功能有做出來、資料沒弄丟、主計室能核銷」。</p>
+        <h2>從 Zuvio 到 Meteor：垂直校園生態的集體退場</h2>
+        <p>與校內自建系統形成對比的，是十年前曾試圖用商業產品切入校園痛點的外部平台。2026 年底，曾是大學課堂點名與即時互動標配的 Zuvio，以及主攻高中生實名社交的 Meteor，雙雙宣布在 2027 年 1 月畫下句點。</p>
+        <p>這批垂直校園應用的謝幕，反映出兩個無法迴避的現實：</p>
+        <ul>
+          <li><strong>注意力全面轉移至通用社群</strong>：學生世代的日常溝通與資訊交換，早已集中到 Instagram、Threads 與 Discord 等跨場域平台，不再願意為了單一校園身分特地安裝獨立 App。</li>
+          <li><strong>高維護成本與低商業變現</strong>：學生族群的廣告轉換率有限，且每年畢業一屆就必須重新投入成本獲取新用戶；與此同時，雙平台作業系統每年強制推進的 API 級別合規要求（例如 Android 16 適配）與資安維護，卻是持續墊高的固定支出。在產品生命週期的最後幾個月，更新日誌裡只剩下「修復破圖與閃退」的合規維護，退場只是時間問題。</li>
+        </ul>
+        <h2>結語：單點依賴之後</h2>
+        <p>從 e 學苑封網後的 VPN 排隊潮，到 Zuvio 停用後下學期課堂點名工具的真空，這兩件事共同指向同一個架構警訊——過度依賴單一平台，且缺乏平滑降級與替代機制。</p>
+        <p>對於學校資訊單位而言，趁著寒假歲修窗口，將對外網頁服務與核心校務資料庫徹底解耦、導入應用層零信任驗證（Identity-Aware Proxy）而非全流量塞進傳統 VPN，已是無法再拖延的基礎工程。而對習慣在系統邊緣觀察的使用者來說，這場發生在 2026 年底的數位震盪，也算是見證了一個舊時代校園基礎設施的轉折點。</p>
+
+      </div>
+
+      <div class="article-foot" style="margin-top: 3rem;">
+        <span class="mono" style="color: var(--ink-faint);">寫於 2026.12.05</span>
+        <a href="../blog.html" class="mono" style="color: var(--accent);">更多文章 →</a>
+      </div>
+
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-mono">© 2026 C. Y. · 手寫 HTML，沒有框架</span>
+      <div class="footer-links">
+        <a href="https://github.com/Chenyou0113" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
+        <a href="../index.html" class="footer-link">首頁</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
