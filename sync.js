@@ -155,9 +155,9 @@ async function fetchAllBlocks(blockId) {
     cursor = data.has_more ? data.next_cursor : undefined;
   } while (cursor);
 
-  // 遞迴讀取含有子區塊的結構 (例如 column_list, column, callout, toggle, quote)
+  // 遞迴讀取含有子區塊的結構 (例如 column_list, column, callout, toggle, quote, list items)
   for (const block of blocks) {
-    if (block.has_children && ['column_list', 'column', 'callout', 'toggle', 'quote'].includes(block.type)) {
+    if (block.has_children && ['column_list', 'column', 'callout', 'toggle', 'quote', 'bulleted_list_item', 'numbered_list_item'].includes(block.type)) {
       block.children = await fetchAllBlocks(block.id);
     }
   }
@@ -307,11 +307,10 @@ ${contentHtml}
 }
 
 // Notion Blocks 轉換成 HTML (支援圖片自動下載離線化，移除 S3 AWS Token)
-async function parseBlocksToHtml(blocks, slug) {
+async function parseBlocksToHtml(blocks, slug, ctx = { imageCounter: 1 }) {
   let html = "";
   let inBulletList = false;
   let inNumberedList = false;
-  let imageCounter = 1;
 
   for (const block of blocks) {
     const type = block.type;
@@ -331,19 +330,29 @@ async function parseBlocksToHtml(blocks, slug) {
       case "heading_3":
         html += `        <h3>${renderRichText(block.heading_3.rich_text)}</h3>\n`;
         break;
-      case "bulleted_list_item":
+      case "bulleted_list_item": {
         if (!inBulletList) { html += "        <ul>\n"; inBulletList = true; }
-        html += `          <li>${autoLink(renderRichText(block.bulleted_list_item.rich_text))}</li>\n`;
+        let extra = "";
+        if (block.children && block.children.length) {
+          extra = await parseBlocksToHtml(block.children, slug, ctx);
+        }
+        html += `          <li>${autoLink(renderRichText(block.bulleted_list_item.rich_text))}${extra}</li>\n`;
         break;
-      case "numbered_list_item":
+      }
+      case "numbered_list_item": {
         if (!inNumberedList) { html += "        <ol>\n"; inNumberedList = true; }
-        html += `          <li>${autoLink(renderRichText(block.numbered_list_item.rich_text))}</li>\n`;
+        let extra = "";
+        if (block.children && block.children.length) {
+          extra = await parseBlocksToHtml(block.children, slug, ctx);
+        }
+        html += `          <li>${autoLink(renderRichText(block.numbered_list_item.rich_text))}${extra}</li>\n`;
         break;
+      }
       case "quote": {
         const text = renderRichText(block.quote.rich_text);
         let extra = "";
         if (block.children && block.children.length) {
-          extra = await parseBlocksToHtml(block.children, slug);
+          extra = await parseBlocksToHtml(block.children, slug, ctx);
         }
         html += `        <blockquote><p>${autoLink(text)}</p>${extra}</blockquote>\n`;
         break;
@@ -400,9 +409,18 @@ async function parseBlocksToHtml(blocks, slug) {
         const text = renderRichText(block.callout.rich_text);
         let extra = "";
         if (block.children && block.children.length) {
-          extra = await parseBlocksToHtml(block.children, slug);
+          extra = await parseBlocksToHtml(block.children, slug, ctx);
         }
         html += `        <div class="callout"><span class="callout-icon">${icon}</span><div class="callout-content"><p>${autoLink(text)}</p>${extra}</div></div>\n`;
+        break;
+      }
+      case "toggle": {
+        const text = renderRichText(block.toggle.rich_text);
+        let extra = "";
+        if (block.children && block.children.length) {
+          extra = await parseBlocksToHtml(block.children, slug, ctx);
+        }
+        html += `        <details><summary>${autoLink(text)}</summary>\n${extra}        </details>\n`;
         break;
       }
       case "column_list": {
@@ -410,7 +428,7 @@ async function parseBlocksToHtml(blocks, slug) {
           html += `        <div class="columns-grid">\n`;
           for (const col of block.children) {
             if (col.children && col.children.length) {
-              const colHtml = await parseBlocksToHtml(col.children, slug);
+              const colHtml = await parseBlocksToHtml(col.children, slug, ctx);
               html += `          <div class="column">\n${colHtml}          </div>\n`;
             }
           }
@@ -426,7 +444,7 @@ async function parseBlocksToHtml(blocks, slug) {
         try {
           const extMatch = remoteUrl.match(/\.(png|jpe?g|gif|webp|svg)/i);
           const ext = extMatch ? extMatch[0].toLowerCase() : '.png';
-          const filename = `${slug}-img-${imageCounter++}${ext}`;
+          const filename = `${slug}-img-${ctx.imageCounter++}${ext}`;
           const localPath = path.join('posts', 'images', filename);
 
           console.log(`   📸 下載圖片至: ${localPath}...`);
